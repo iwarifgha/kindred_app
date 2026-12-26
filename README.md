@@ -6,6 +6,22 @@ The current release is intentionally frontend-first: cause catalogs and most acc
 
 > **Portfolio project:** built to show practical Flutter engineering, maintainable application structure, responsive UI work, state management, local persistence, navigation, and an integration-ready architecture.
 
+## Screenshots
+
+Click any screenshot to open the full-size image.
+
+<table>
+  <tr>
+    <td align="center"><a href="assets/images/onboard.png"><img src="assets/images/onboard.png" width="160" alt="Kindred onboarding screen"></a><br>Onboarding</td>
+    <td align="center"><a href="assets/images/home.png"><img src="assets/images/home.png" width="160" alt="Kindred home screen"></a><br>Home</td>
+    <td align="center"><a href="assets/images/details.png"><img src="assets/images/details.png" width="160" alt="Cause details screen"></a><br>Cause details</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="assets/images/contribution.png"><img src="assets/images/contribution.png" width="160" alt="Contribution history screen"></a><br>Contribution history</td>
+    <td align="center"><a href="assets/images/profile.png"><img src="assets/images/profile.png" width="160" alt="Kindred profile screen"></a><br>Profile</td>
+  </tr>
+</table>
+
 ---
 
 ## Why This Project Matters
