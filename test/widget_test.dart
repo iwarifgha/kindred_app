@@ -33,7 +33,7 @@ void main() {
       MyApp(authViewModel: authViewModel, router: router),
     );
 
-    expect(find.text('Kindred'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kindred'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
 

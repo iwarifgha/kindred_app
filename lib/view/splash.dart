@@ -13,27 +13,12 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           children: [
             const Spacer(),
-            Container(
-              width: 104,
-              height: 104,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE3F0E7),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.volunteer_activism,
-                color: forest,
-                size: 52,
-              ),
-            ),
-            const SizedBox(height: 28),
-            const Text(
-              'Kindred',
-              style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 36,
-                fontWeight: FontWeight.w700,
-                color: forest,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: Image.asset(
+                'assets/images/logo_flutter_splash_screen.png',
+                width: double.infinity,
+                semanticLabel: 'Kindred',
               ),
             ),
             const SizedBox(height: 12),

@@ -1,4 +1,4 @@
-# Cause Explorer / Kindred
+# Kindred
 
 **Cause Explorer** is a polished Flutter mobile prototype for discovering charitable causes, learning about their impact, and preparing to contribute. It demonstrates a scalable, type-organized architecture and a complete user journey from onboarding through cause discovery, support flows, contribution history, notifications, and profile management.
 
