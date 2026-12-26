@@ -14,8 +14,14 @@ class ContributionHistoryViewModel extends ChangeNotifier {
   String? error;
   String filter = 'All';
 
-  double get totalContributed => 420;
-  int get causesSupported => 4;
+  double get totalContributed => contributions
+      .where((contribution) => contribution.status == 'Successful')
+      .fold(0, (total, contribution) => total + contribution.amount);
+  int get causesSupported => contributions
+      .where((contribution) => contribution.status != 'Failed')
+      .map((contribution) => contribution.causeTitle)
+      .toSet()
+      .length;
 
   List<Contribution> get filteredContributions => contributions
       .where((contribution) => filter == 'All' || contribution.status == filter)

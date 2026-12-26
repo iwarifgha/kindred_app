@@ -8,9 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class SupportScreen extends StatefulWidget {
-  final KindredCause cause;
+  const SupportScreen({required this.cause, super.key});
 
-  const SupportScreen({super.key, required this.cause});
+  final KindredCause cause;
 
   @override
   State<SupportScreen> createState() => _SupportScreenState();
@@ -29,173 +29,225 @@ class _SupportScreenState extends State<SupportScreen> {
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (_) => locator<SupportViewModel>(),
     child: Consumer<SupportViewModel>(
-      builder: (context, viewModel, _) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Support cause'),
-          backgroundColor: canvas,
-        ),
-        body: SafeArea(
-          child: viewModel.isSuccess
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.check_circle, color: forest, size: 64),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'Thank you for your support',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 23,
-                            fontWeight: FontWeight.w700,
-                          ),
+      builder: (context, viewModel, _) {
+        if (viewModel.isSuccess) {
+          return Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircleAvatar(
+                        radius: 36,
+                        backgroundColor: successContainer,
+                        child: Icon(
+                          Icons.check_circle,
+                          size: 40,
+                          color: forest,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          widget.cause.title,
-                          style: const TextStyle(color: muted),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Thank you for your support',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        widget.cause.title,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Reference  ${viewModel.reference}',
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          color: muted,
                         ),
-                        const SizedBox(height: 14),
-                        Text(
-                          'Reference  ${viewModel.reference}',
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            color: muted,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        primaryButton('Return to Cause', () => context.pop()),
-                        TextButton(
-                          onPressed: () => context.goNamed('home'),
-                          child: const Text('Explore Causes'),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 24),
+                      KindredPrimaryButton(
+                        label: 'Return to Cause',
+                        onPressed: () => context.pop(),
+                      ),
+                      TextButton(
+                        onPressed: () => context.goNamed('home'),
+                        child: const Text('Explore causes'),
+                      ),
+                    ],
                   ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    Card(
-                      color: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: line),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Support cause'),
+            backgroundColor: canvas,
+          ),
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: _supportCardDecoration(),
+                  child: Row(
+                    children: [
+                      KindredPhoto(
+                        widget.cause.image,
+                        width: 64,
+                        height: 64,
                       ),
-                      child: ListTile(
-                        leading: photo(
-                          widget.cause.image,
-                          height: 58,
-                          width: 58,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.cause.category,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: forest),
+                            ),
+                            Text(
+                              widget.cause.title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            Text(
+                              widget.cause.organizerName,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ),
-                        title: Text(
-                          widget.cause.title,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: const Text('WaterWorks Kenya • Verified'),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    section('Choose an amount'),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [10, 25, 50, 100]
-                          .map(
-                            (value) => ChoiceChip(
-                              label: Text('\$$value'),
-                              selected:
-                                  viewModel.amount == value &&
-                                  viewModel.customAmount.isEmpty,
-                              onSelected: (_) {
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const KindredSection(title: 'Choose an amount'),
+                Row(
+                  children: [15, 35, 75, 150]
+                      .map(
+                        (value) => Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            child: OutlinedButton(
+                              onPressed: () {
                                 viewModel.selectAmount(value);
                                 custom.clear();
                               },
-                              selectedColor: const Color(0xFFDCECE1),
-                              side: const BorderSide(color: line),
-                              labelStyle: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor:
+                                    viewModel.amount == value &&
+                                        viewModel.customAmount.isEmpty
+                                    ? forest
+                                    : Colors.white,
+                                foregroundColor:
+                                    viewModel.amount == value &&
+                                        viewModel.customAmount.isEmpty
+                                    ? Colors.white
+                                    : ink,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
+                              child: Text('\$$value'),
                             ),
-                          )
-                          .toList(),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: 18),
+                TextField(
+                  controller: custom,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  onChanged: viewModel.updateCustomAmount,
+                  decoration: InputDecoration(
+                    prefixText: '\$ ',
+                    labelText: 'Or enter a custom amount (USD)',
+                    errorText: viewModel.error,
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'Or enter a custom amount (USD)',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: custom,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: surfaceLow,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.verified_user_outlined,
+                        color: forest,
                       ),
-                      onChanged: viewModel.updateCustomAmount,
-                      decoration: InputDecoration(
-                        prefixText: '\$ ',
-                        hintText: 'Other amount',
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Selected contribution',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            Text(
+                              formatUsd(
+                                viewModel.customAmount.isEmpty
+                                    ? viewModel.amount
+                                    : double.tryParse(viewModel.customAmount) ??
+                                          0,
+                                decimals: true,
+                              ),
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(color: forest),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE9F0EA),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.verified_user_outlined,
-                            color: forest,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Selected contribution',
-                                  style: TextStyle(color: muted),
-                                ),
-                                Text(
-                                  '\$${viewModel.customAmount.isEmpty ? viewModel.amount : viewModel.customAmount}',
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w700,
-                                    color: forest,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    primaryButton('Send Support', () async {
-                      final submitted = await viewModel.submit();
-                      if (!submitted &&
-                          context.mounted &&
-                          viewModel.error != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(viewModel.error!)),
-                        );
-                      }
-                    }),
-                  ],
+                    ],
+                  ),
                 ),
-        ),
-      ),
+                const SizedBox(height: 20),
+                KindredPrimaryButton(
+                  label: viewModel.isLoading ? 'Processing...' : 'Send Support',
+                  onPressed: () async {
+                    if (viewModel.isLoading) return;
+                    final submitted = await viewModel.submit();
+                    if (!submitted &&
+                        context.mounted &&
+                        viewModel.error != null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(viewModel.error!)),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     ),
   );
 }
+
+BoxDecoration _supportCardDecoration() => BoxDecoration(
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(20),
+  border: Border.all(color: line.withValues(alpha: 0.6)),
+);

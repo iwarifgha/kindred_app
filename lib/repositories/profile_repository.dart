@@ -12,6 +12,7 @@ class ProfileRepository {
           causesSupported: 8,
           favorites: 2,
           appVersion: 'Kindred v2.4.0',
+          totalContributed: 150,
         ),
       );
 }

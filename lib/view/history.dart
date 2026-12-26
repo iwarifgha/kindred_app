@@ -1,4 +1,5 @@
 import 'package:cause_explorer/locator.dart';
+import 'package:cause_explorer/model/contribution.dart';
 import 'package:cause_explorer/view/theme/kindred_theme.dart';
 import 'package:cause_explorer/view/widgets/kindred_widgets.dart';
 import 'package:cause_explorer/view_model/contribution_history_vm.dart';
@@ -25,30 +26,39 @@ class _HistoryView extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         children: [
-          const Text(
+          Text(
             'Track your support and transaction receipts',
-            style: TextStyle(color: muted),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
           Row(
             children: [
-              _metric(
-                '\$${viewModel.totalContributed.toStringAsFixed(0)}',
-                'Total contributed',
+              Expanded(
+                child: _SummaryCard(
+                  title: 'Total contributed',
+                  value: formatUsd(viewModel.totalContributed),
+                  primary: true,
+                ),
               ),
-              _metric('${viewModel.causesSupported}', 'Causes supported'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _SummaryCard(
+                  title: 'Causes supported',
+                  value: '${viewModel.causesSupported}',
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: ['All', 'Successful', 'Pending', 'Failed']
                   .map(
-                    (filter) => pill(
-                      filter,
+                    (filter) => KindredPill(
+                      label: filter,
                       active: viewModel.filter == filter,
-                      onTap: () => viewModel.updateFilter(filter),
+                      onPressed: () => viewModel.updateFilter(filter),
                     ),
                   )
                   .toList(),
@@ -56,69 +66,163 @@ class _HistoryView extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (viewModel.isLoading)
-            const Center(child: CircularProgressIndicator())
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            )
           else if (viewModel.error != null)
-            Text(viewModel.error!, style: const TextStyle(color: muted))
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Text(viewModel.error!, textAlign: TextAlign.center),
+                  TextButton(
+                    onPressed: viewModel.load,
+                    child: const Text('Try again'),
+                  ),
+                ],
+              ),
+            )
+          else if (viewModel.filteredContributions.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: Text('No contributions in this filter.')),
+            )
           else
-            ...viewModel.filteredContributions.map((contribution) {
-              final failed = contribution.status == 'Failed';
-              final icon = switch (contribution.status) {
-                'Pending' => Icons.schedule,
-                'Failed' => Icons.error,
-                _ => Icons.check_circle,
-              };
-              final statusColor = failed ? const Color(0xFFB22A2C) : forest;
-              return Card(
-                color: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  side: const BorderSide(color: line),
-                ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(12),
-                  leading: CircleAvatar(
-                    backgroundColor: const Color(0xFFE9F0EA),
-                    child: Icon(icon, color: statusColor),
-                  ),
-                  title: Text(
-                    contribution.causeTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    '${contribution.date}\nREF: ${contribution.reference}',
-                    style: const TextStyle(fontSize: 11, color: muted),
-                  ),
-                  isThreeLine: true,
-                  trailing: Text(
-                    contribution.status,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
-              );
-            }),
+            ...viewModel.filteredContributions.map(
+              (contribution) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _ContributionCard(contribution: contribution),
+              ),
+            ),
         ],
       ),
     ),
   );
 }
 
-Widget _metric(String value, String label) => Expanded(
-  child: Column(
-    children: [
-      Text(
-        value,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: forest,
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.title,
+    required this.value,
+    this.primary = false,
+  });
+
+  final String title;
+  final String value;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: primary ? forest : Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: primary ? null : Border.all(color: line.withValues(alpha: 0.6)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: primary ? const Color(0xFFC0FFD8) : muted,
+          ),
         ),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            color: primary ? Colors.white : ink,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _ContributionCard extends StatelessWidget {
+  const _ContributionCard({required this.contribution});
+
+  final Contribution contribution;
+
+  @override
+  Widget build(BuildContext context) {
+    final statusColor = switch (contribution.status) {
+      'Pending' => const Color(0xFF8C5000),
+      'Failed' => const Color(0xFFB22A2C),
+      _ => forest,
+    };
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: line.withValues(alpha: 0.6)),
       ),
-      Text(label, style: const TextStyle(fontSize: 11, color: muted)),
-    ],
-  ),
-);
+      child: Column(
+        children: [
+          Row(
+            children: [
+              KindredPhoto(
+                contribution.causeImage,
+                width: 56,
+                height: 56,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      contribution.causeTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      contribution.date,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                formatUsd(contribution.amount, decimals: true),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ],
+          ),
+          const Divider(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'REF: ${contribution.reference}',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  contribution.status,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: statusColor),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

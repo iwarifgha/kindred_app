@@ -1,7 +1,7 @@
-import 'package:cause_explorer/view/navigation.dart';
+import 'package:cause_explorer/locator.dart';
+import 'package:cause_explorer/core/function/navigation.dart';
 import 'package:cause_explorer/view/theme/kindred_theme.dart';
 import 'package:cause_explorer/view/widgets/kindred_widgets.dart';
-import 'package:cause_explorer/locator.dart';
 import 'package:cause_explorer/view_model/kindred_causes_vm.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +32,11 @@ class _ExploreViewState extends State<_ExploreView> {
     super.dispose();
   }
 
+  void _clear(KindredCausesViewModel viewModel) {
+    search.clear();
+    viewModel.clearFilters();
+  }
+
   @override
   Widget build(BuildContext context) => Consumer<KindredCausesViewModel>(
     builder: (context, viewModel, _) {
@@ -39,107 +44,118 @@ class _ExploreViewState extends State<_ExploreView> {
       return KindredPage(
         title: 'Explore causes',
         trailing: TextButton(
-          onPressed: () {
-            search.clear();
-            viewModel.clearFilters();
-          },
+          onPressed: () => _clear(viewModel),
           child: const Text('Clear filters'),
         ),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
           children: [
-            TextField(
-              controller: search,
-              onChanged: viewModel.updateSearchQuery,
-              decoration: InputDecoration(
-                hintText: 'Search causes',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  onPressed: () {
-                    search.clear();
-                    viewModel.updateSearchQuery('');
-                  },
-                  icon: const Icon(Icons.close),
-                ),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: line),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Column(
+                children: [
+                  TextField(
+                    controller: search,
+                    onChanged: viewModel.updateSearchQuery,
+                    decoration: InputDecoration(
+                      hintText: 'Search water, solar, clinics...',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              onPressed: () {
+                                search.clear();
+                                viewModel.updateSearchQuery('');
+                                setState(() {});
+                              },
+                              icon: const Icon(Icons.close),
+                            ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(999),
+                        borderSide: const BorderSide(color: line),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(999),
+                        borderSide: const BorderSide(color: line),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Favorites only'),
+                    value: viewModel.showOnlyFavorites,
+                    activeTrackColor: forest,
+                    onChanged: (value) {
+                      if (value != viewModel.showOnlyFavorites) {
+                        viewModel.toggleFavoritesOnly();
+                      }
+                    },
+                  ),
+                  SizedBox(
+                    height: 42,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: viewModel.getCategories().map((category) {
+                        final selected =
+                            viewModel.selectedCategory == category;
+                        return KindredPill(
+                          label: category,
+                          active: selected,
+                          onPressed: () => viewModel.updateSelectedCategory(
+                            selected ? 'All' : category,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Showing ${filtered.length} causes',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Favorites only',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              value: viewModel.showOnlyFavorites,
-              activeThumbColor: forest,
-              onChanged: (value) {
-                if (value != viewModel.showOnlyFavorites) {
-                  viewModel.toggleFavoritesOnly();
-                }
-              },
-            ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: viewModel
-                    .getCategories()
-                    .map(
-                      (category) => pill(
-                        category,
-                        active: viewModel.selectedCategory == category,
-                        onTap: () => viewModel.updateSelectedCategory(category),
+            Expanded(
+              child: viewModel.error != null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          viewModel.error!,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     )
-                    .toList(),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'Showing ${filtered.length} causes',
-              style: const TextStyle(color: muted, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 10),
-            if (viewModel.error != null)
-              Text(viewModel.error!, style: const TextStyle(color: muted))
-            else if (filtered.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(35),
-                child: Column(
-                  children: [
-                    Icon(Icons.search_off, size: 48, color: muted),
-                    SizedBox(height: 12),
-                    Text(
-                      'No matching causes',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 18,
-                      ),
+                  : filtered.isEmpty
+                  ? KindredEmptyState(
+                      title: 'No matching causes',
+                      message:
+                          'Try adjusting your search keywords or clearing active category filters.',
+                      actionLabel: 'Reset filters',
+                      onAction: () => _clear(viewModel),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: 16),
+                      itemBuilder: (context, index) {
+                        final cause = filtered[index];
+                        return KindredCauseCard(
+                          cause: cause,
+                          onTap: () => openCause(context, cause),
+                          onFavorite: () => viewModel.toggleFavorite(cause),
+                        );
+                      },
                     ),
-                    Text(
-                      'Try adjusting your search keywords or clearing active category filters.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: muted),
-                    ),
-                  ],
-                ),
-              )
-            else
-              ...filtered.map(
-                (cause) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: KindredCauseCard(
-                    cause: cause,
-                    onTap: () => openCause(context, cause),
-                    onFavorite: () => viewModel.toggleFavorite(cause),
-                  ),
-                ),
-              ),
+            ),
           ],
         ),
       );

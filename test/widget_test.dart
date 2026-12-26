@@ -41,6 +41,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Kindred Impact'), findsOneWidget);
+    expect(find.text('Good morning, Maya'), findsOneWidget);
+    expect(find.text('Featured causes'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
 

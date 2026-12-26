@@ -7,6 +7,7 @@ class UserProfile {
     required this.causesSupported,
     required this.favorites,
     required this.appVersion,
+    this.totalContributed = 0,
   });
 
   final String initials;
@@ -16,4 +17,5 @@ class UserProfile {
   final int causesSupported;
   final int favorites;
   final String appVersion;
+  final double totalContributed;
 }

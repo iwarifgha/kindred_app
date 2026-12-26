@@ -9,6 +9,14 @@ class KindredCause {
     this.progress,
     this.location, {
     this.favorite = false,
+    this.fullDescription = '',
+    this.organizerName = 'Community Organizer',
+    this.organizerLead = 'Locally led initiative',
+    this.supportersCount = 0,
+    this.familiesServed = 0,
+    this.daysRemaining = 0,
+    this.isFeatured = false,
+    this.gallery = const [],
   });
 
   final String title;
@@ -20,6 +28,14 @@ class KindredCause {
   final int progress;
   final String location;
   final bool favorite;
+  final String fullDescription;
+  final String organizerName;
+  final String organizerLead;
+  final int supportersCount;
+  final int familiesServed;
+  final int daysRemaining;
+  final bool isFeatured;
+  final List<String> gallery;
 
   KindredCause copyWith({
     String? title,
@@ -31,6 +47,14 @@ class KindredCause {
     int? progress,
     String? location,
     bool? favorite,
+    String? fullDescription,
+    String? organizerName,
+    String? organizerLead,
+    int? supportersCount,
+    int? familiesServed,
+    int? daysRemaining,
+    bool? isFeatured,
+    List<String>? gallery,
   }) => KindredCause(
     title ?? this.title,
     category ?? this.category,
@@ -41,19 +65,22 @@ class KindredCause {
     progress ?? this.progress,
     location ?? this.location,
     favorite: favorite ?? this.favorite,
+    fullDescription: fullDescription ?? this.fullDescription,
+    organizerName: organizerName ?? this.organizerName,
+    organizerLead: organizerLead ?? this.organizerLead,
+    supportersCount: supportersCount ?? this.supportersCount,
+    familiesServed: familiesServed ?? this.familiesServed,
+    daysRemaining: daysRemaining ?? this.daysRemaining,
+    isFeatured: isFeatured ?? this.isFeatured,
+    gallery: gallery ?? this.gallery,
   );
 }
 
-const waterImg =
-    'https://lh3.googleusercontent.com/aida/ALJJyrBlk3kTeNWDHbaGiyUSZUvwFIpFlqZ_O_4U1MW2fAh2c2_VTT6QlMZtD3ww-E5WnQw9ZhwOZb8LyladODpAsR-MIm1dh-W6SEHVzrX313FuqR_W9lVfk4D9NZFUMozoSSrYHQoL3_R-RTQ0GYzQ-z-ZY3EfGRCYGwn6kAfTLo2yMaT3t_-6IqUfzdY2YczK9u8QdslYJiftb8dxYECKHJhhQOIuIYUp_JwhJX5VVC031p9Z7Vm2pHSgH2Of';
-const schoolImg =
-    'https://lh3.googleusercontent.com/aida/ALJJyrAGDltazsOeiSFPiYEG7gweShlil3rQ_RM2abcUlrevOcnLc0roZy1f66JJNSo-9Lf4t0v-4SDzue2CQ_3TgRSdaS1FN0hCJL7HMMp46JaXXLrSDFSJMrOmDnK2YW3ViyPfp-CLUqL-0AADfHDdUuwHgVBw04L-3kCMZehHJU6QYUg9hpfSXDdxzOwsS65Hk4nIQAEbpDvOq1Idu7WEShCv_fTKP0Y3PdLcFlnB1OabqJT-bZ373170iZqbxg';
-const forestImg =
-    'https://lh3.googleusercontent.com/aida/ALJJyrBYCT3-7EsHOl3sz57fSlrH5rglCfnG6CaEt5QK6pZiXeL0d0gt7_XMFxHRq20NAqmHqusXcmGZOdVScEPry0ApGU8F3tIq8MLiVw6cYaY-W4No06cn768t4843BFNcSNus1thwpALFVxYbIvc58_6xMqVYDKf4HjLhsDwrAUUUvIdjeALnvcYE2JP1xepnoikl0mylOfK6iEp_SUURn00iL7bjvRmBMNjlqn2aLehZNl-NG29c3WE_';
-const clinicImg =
-    'https://lh3.googleusercontent.com/aida/ALJJyrC1xruD5dge7J57AJQQbvmVhiCaNRr_RK2DOkHGo1plkfDEaKDohJpB_9p8SZwd6eXxESFvaydb7DSvnxhZ5JesEyyfG3q7vgyvj5Fn9hnj0OLcPHzu8O7Mi-3mmOEa1TV4vkQYHjk16RjvlwnUxz4X0cLCaIjYx3_czDEiBPqyXDs2NJ8CR2HerJrB3LDeW4lF-LW0IW6uev1xFd3-r5Ulp5OiAKNWpAlZLEhzza0PcnZmZE6OcscyrS5JIU4';
-const harvestImg =
-    'https://lh3.googleusercontent.com/aida/ALJJyrBwmXuvbjrzzLruWjKGYJGIlJc3SNJSWbnG3l1IUvS9U70s7GboPj6mlTs0VVIVUkwQAqzAPk8-uSfdoqQl4PONgI3tnoYnu9agz-WD-nxXWgHxWqpxAwuxjJOMilaI4f9DBmLngLQi3ViLF8fdhx27Oj1I5kGrsdwxmrDSiXTJRDCnvKx4UBzxpUWKqNMStLLWYdPOP4F95AmY7gV0rYfjFFrGckjzyrucTDVX0605ZUcYvjy5q5vGtNKDkXg';
+const waterImg = 'https://picsum.photos/seed/kindred-water/1000/700';
+const schoolImg = 'https://picsum.photos/seed/kindred-classroom/1000/700';
+const forestImg = 'https://picsum.photos/seed/kindred-forest/1000/700';
+const clinicImg = 'https://picsum.photos/seed/kindred-clinic/1000/700';
+const harvestImg = 'https://picsum.photos/seed/kindred-harvest/1000/700';
 
 const kindredCauses = <KindredCause>[
   KindredCause(
@@ -66,46 +93,88 @@ const kindredCauses = <KindredCause>[
     74,
     'Turkana County, Kenya',
     favorite: true,
+    fullDescription:
+        'Prolonged dry seasons in northern Turkana force families to walk up to four hours daily for water. This initiative installs three solar-powered deep boreholes paired with elevated storage tanks and community-managed tap stands.\n\nLocal technicians are trained on pump maintenance before handover, ensuring reliable clean water for 1,400 households and two neighboring primary schools.',
+    organizerName: 'WaterWorks Kenya',
+    organizerLead: 'Led by Samuel Ekiru • 6 completed wells',
+    supportersCount: 312,
+    familiesServed: 1400,
+    daysRemaining: 18,
+    isFeatured: true,
+    gallery: [waterImg, schoolImg, clinicImg],
   ),
   KindredCause(
     'Solar Classrooms Initiative',
     'Education',
     'Off-grid solar lighting and digital learning kits for 12 rural primary schools.',
     schoolImg,
-    '14,200',
+    '12,400',
     '20,000',
-    71,
-    'Northern Kenya',
+    62,
+    'Oaxaca, Mexico',
+    fullDescription:
+        'Rural classrooms lose hours of study time without reliable electricity. This program equips 12 primary schools with solar micro-grids, LED lighting, and offline educational tablets.',
+    organizerName: 'Luz Rural',
+    organizerLead: 'Led by Elena Morales • 14 schools powered',
+    supportersCount: 198,
+    familiesServed: 640,
+    daysRemaining: 24,
+    isFeatured: true,
+    gallery: [schoolImg],
   ),
   KindredCause(
     'Reforest Amazonia',
     'Climate',
     'Restoring 400 hectares of native rainforest corridors alongside indigenous land stewards.',
     forestImg,
-    '32,500',
+    '44,000',
     '50,000',
-    65,
-    'Amazonas, Brazil',
+    88,
+    'Para, Brazil',
     favorite: true,
+    fullDescription:
+        'Partnering with local agroforestry cooperatives to plant native hardwood and fruit species that restore biodiversity and sustainable livelihoods.',
+    organizerName: 'Canopy Commons',
+    organizerLead: 'Led by Mateus Silva • 42,000 trees planted',
+    supportersCount: 540,
+    familiesServed: 820,
+    daysRemaining: 9,
+    gallery: [forestImg],
   ),
   KindredCause(
     'Mobile Maternal Clinics',
     'Healthcare',
     'Equipping rural midwives with portable ultrasound kits and safe delivery supplies.',
     clinicImg,
-    '9,800',
+    '8,100',
     '18,000',
-    54,
-    'Turkana County, Kenya',
+    45,
+    'Cusco, Peru',
+    fullDescription:
+        'Delivering essential prenatal diagnostics and emergency transport vouchers to remote highland communities.',
+    organizerName: 'Andes Health Collective',
+    organizerLead: 'Led by Dr. Lucia Quispe',
+    supportersCount: 114,
+    familiesServed: 430,
+    daysRemaining: 31,
+    gallery: [clinicImg],
   ),
   KindredCause(
     'Urban Harvest Network',
     'Climate',
     'Transforming vacant city lots into neighborhood food forests and youth workshops.',
     harvestImg,
-    '6,200',
+    '6,360',
     '12,000',
-    52,
-    'Nairobi, Kenya',
+    53,
+    'Detroit, USA',
+    fullDescription:
+        'Building raised organic beds, rainwater harvesting barrels, and weekend nutrition classes.',
+    organizerName: 'GreenBlock Co-op',
+    organizerLead: 'Led by Marcus Vance',
+    supportersCount: 89,
+    familiesServed: 310,
+    daysRemaining: 20,
+    gallery: [harvestImg],
   ),
 ];

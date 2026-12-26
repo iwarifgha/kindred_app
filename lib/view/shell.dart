@@ -1,7 +1,7 @@
 import 'package:cause_explorer/view/explore.dart';
 import 'package:cause_explorer/view/favorite.dart';
 import 'package:cause_explorer/view/history.dart';
-import 'package:cause_explorer/view/home_screen.dart';
+import 'package:cause_explorer/view/home.dart';
 import 'package:cause_explorer/view/profile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +29,7 @@ class _ShellState extends State<Shell> {
     bottomNavigationBar: NavigationBar(
       height: 70,
       backgroundColor: Colors.white,
-      indicatorColor: const Color(0xFFE3F0E7),
+      indicatorColor: const Color(0xFFC0FFD8),
       selectedIndex: tab,
       onDestinationSelected: (index) => setState(() => tab = index),
       destinations: const [

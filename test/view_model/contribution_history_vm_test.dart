@@ -14,6 +14,8 @@ void main() {
     viewModel.updateFilter('Failed');
 
     expect(viewModel.error, isNull);
+    expect(viewModel.totalContributed, 150);
+    expect(viewModel.causesSupported, 3);
     expect(viewModel.filteredContributions, hasLength(1));
     expect(viewModel.filteredContributions.single.status, 'Failed');
   });

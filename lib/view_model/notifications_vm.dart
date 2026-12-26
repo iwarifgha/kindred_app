@@ -13,6 +13,21 @@ class NotificationsViewModel extends ChangeNotifier {
   List<NotificationItem> notifications = const [];
   String? error;
 
+  void markRead(String id) {
+    notifications = [
+      for (final item in notifications)
+        if (item.id == id) item.copyWith(isUnread: false) else item,
+    ];
+    notifyListeners();
+  }
+
+  void markAllRead() {
+    notifications = notifications
+        .map((item) => item.copyWith(isUnread: false))
+        .toList(growable: false);
+    notifyListeners();
+  }
+
   Future<void> load() async {
     isLoading = true;
     error = null;

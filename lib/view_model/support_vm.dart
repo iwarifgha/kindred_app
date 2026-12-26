@@ -8,7 +8,7 @@ class SupportViewModel extends ChangeNotifier {
 
   final SupportRepository _repository;
 
-  int amount = 25;
+  int amount = 35;
   String customAmount = '';
   String? reference;
   String? error;
